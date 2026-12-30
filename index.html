@@ -211,6 +211,7 @@ function buildDeck(){
  
 function render(){
   if(order.length===0){
+    document.onkeydown=null;
     root.innerHTML=`<div class="wrap fade">${mast()}
       <div class="done">
         <div class="big">Всё выучено! 🎉</div>
@@ -245,12 +246,12 @@ function render(){
  
     <div class="scene">
       <div class="flip ${flipped?'flipped':''}" id="card">
-        <div class="face front">
+        <div class="face front" ${flipped?'inert':''}>
           <div class="idx-tag">№ ${ci+1}</div>
           <div class="known-badge ${isKnown?'show':''}">✓</div>
           <div class="letter-big ${isMulti?'multi':''}">${letterHtml}</div>
         </div>
-        <div class="face back">
+        <div class="face back" ${flipped?'':'inert'}>
           <div class="known-badge ${isKnown?'show':''}">✓</div>
           <div class="tr-big">${c.tr}</div>
           <div class="card-actions">
@@ -276,7 +277,12 @@ function render(){
   </div>`;
  
   const card=document.getElementById('card');
-  const doFlip=()=>{flipped=!flipped;card.classList.toggle('flipped');};
+  const doFlip=()=>{
+    flipped=!flipped;
+    card.classList.toggle('flipped',flipped);
+    card.querySelector('.front').inert=flipped;
+    card.querySelector('.back').inert=!flipped;
+  };
   card.onclick=(e)=>{ if(e.target.closest('.card-actions')) return; doFlip(); };
   document.getElementById('flip').onclick=doFlip;
  
@@ -298,7 +304,7 @@ function render(){
   document.onkeydown=(e)=>{
     if(e.key==='ArrowLeft')document.getElementById('prev').click();
     else if(e.key==='ArrowRight')document.getElementById('next').click();
-    else if(e.key===' '){e.preventDefault();doFlip();}
+    else if(e.key===' ' && !e.target.closest('button')){e.preventDefault();doFlip();}
   };
 }
  
